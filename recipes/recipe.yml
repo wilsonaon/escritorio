@@ -3,43 +3,71 @@
 # image will be published to ghcr.io/<user>/<name>
 name: escritorio
 # description will be included in the image's metadata
-description: This is my personal OS image.
+description: Imagem para ser usada em pc de escritorio.
 
-# the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+base-image: ghcr.io/ublue-os/kinoite-main
+image-version: latest
 
-# module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: /
 
   - type: dnf
     repos:
-      copr:
-        - atim/starship
+      files:
+        - https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
     install:
       packages:
-        - micro
-        - starship
+        # Navegador Brave (repositório oficial)
+        - brave-browser
+
+        # Aplicativos KDE adicionados
+        - kate
+        - okular
+        - gwenview
+       
+        # Utilitários essenciais de sistema e containers
+        - fastfetch
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        - kdeconnectd
+        - kcalc
+        - krfb
+        - plasma-discover
+        - plasma-discover-notifier
+        - htop
+        - nvtop
 
+  #Plymouth tmea inicio
+  - type: script
+    snippets:
+      - "plymouth-set-default-theme spinner"
+      - "KERNEL_VERSION=$(rpm -q kernel --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}') && dracut --no-hostonly --kver \"$KERNEL_VERSION\" --reproducible --zstd -v --add ostree -f \"/usr/lib/modules/$KERNEL_VERSION/initramfs.img\""
+
+  # Ativa o Homebrew no sistema
+  - type: brew
+    nofile-limits: true
+    brew-analytics: false
+
+# Flatpaks instalados automaticamente no primeiro boot
   - type: default-flatpaks
     configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
+      # 1. Repositório padrão Flathub
+      - notify: true
         scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+        repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        repo-name: flathub
+        repo-title: "Flathub (System)"
+        install:
+          - org.onlyoffice.desktopeditors
+          - org.mozilla.thunderbird
+          - org.videolan.VLC
+          - org.gnome.Calculator
+          - io.github.kolunmi.Bazaar
 
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+    
+
+
+  - type: signing
