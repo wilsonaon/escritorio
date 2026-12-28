@@ -53,15 +53,12 @@ modules:
     nofile-limits: true
     brew-analytics: false
 
-# Flatpaks instalados automaticamente no primeiro boot
+  # Flatpaks instalados automaticamente no primeiro boot
   - type: default-flatpaks
     configurations:
       # 1. Repositório padrão Flathub
       - notify: true
         scope: system
-        repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
-        repo-name: flathub
-        repo-title: "Flathub (System)"
         install:
           - org.onlyoffice.desktopeditors
           - org.mozilla.thunderbird
